@@ -10,6 +10,9 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q package -DskipTests
 
 # ---- Stage 2: small runtime image (JRE only, non-root user) ----
 FROM eclipse-temurin:21-jre-alpine
+# Pull in the latest security fixes for OS packages
+RUN apk upgrade --no-cache
+RUN addgroup -S app && adduser -S -G app app
 RUN addgroup -S app && adduser -S -G app app
 WORKDIR /app
 COPY --from=build /workspace/target/*.jar app.jar
